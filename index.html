@@ -31,7 +31,7 @@
 <button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="word" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-word" aria-hidden="true">Ab</span><span>Words</span><span class="theme-check" aria-hidden="true"></span></button>
       </div>
     </div>
-    <button id="zen" data-slot="button" data-variant="outline" aria-label="Automatically hide controls" aria-pressed="false" title="Distraction-free mode">Zen</button>
+    <button id="zen" data-slot="button" data-variant="outline" aria-label="Automatically hide controls" aria-pressed="false" title="Zen: hide controls after five seconds of inactivity">Zen</button>
     <button id="format" data-slot="button" data-variant="outline" aria-label="Toggle 12 or 24 hour format">12H</button>
     <button id="fullscreen" data-slot="button" data-variant="ghost" data-size="icon" aria-label="Fullscreen" title="Fullscreen"><span class="fullscreen-mark" aria-hidden="true"></span></button>
   </div>
@@ -43,23 +43,15 @@
   <button id="miniStopwatch" class="mini hidden" data-slot="button" data-variant="outline" aria-label="Open stopwatch"><span class="pulse" aria-hidden="true"></span><span class="mini-copy"><span class="mini-label">Stopwatch running</span><span id="miniTime">00:00</span></span><span class="mini-arrow" aria-hidden="true">↗</span></button>
 </section>
 <section id="stopwatchScreen" class="screen" role="tabpanel" aria-labelledby="stopwatchTab" data-slot="tabs-content">
-  <div class="watch-content"><div id="elapsed" class="clock" role="timer" aria-label="Elapsed time"></div><div class="mode-label" id="watchUnits">Minutes · Seconds</div>
+  <div class="watch-content" id="watchWrap" data-clock-style="flip"><div id="elapsed" class="clock" role="timer" aria-label="Elapsed time"></div>
+    <div id="analogWatch" class="analog-face analog-watch" role="timer" aria-label="Elapsed time" hidden><div class="analog-ticks" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div><div class="analog-hand hour-hand"></div><div class="analog-hand minute-hand"></div><div class="analog-hand second-hand"></div><div class="analog-hub"></div></div>
+    <div id="wordWatch" class="word-clock word-watch" role="timer" aria-label="Elapsed time" hidden></div><div class="mode-label" id="watchUnits">Minutes · Seconds</div>
   <div class="actions"><button id="reset" data-slot="button" data-variant="outline">Reset</button><button id="startPause" data-slot="button" data-variant="default">Start</button></div></div>
-</section>
-<section id="focusScreen" class="screen" role="tabpanel" aria-labelledby="focusTab" data-slot="tabs-content">
-  <div class="focus-content">
-    <div class="focus-top"><span id="focusPhase" class="focus-phase">Focus</span><span id="focusStatus" class="focus-status">Ready</span></div>
-    <div id="focusDigits" class="clock focus-digits" role="timer" aria-label="Focus timer"></div>
-    <div class="actions"><button id="focusReset" data-slot="button" data-variant="outline">Reset</button><button id="focusStart" data-slot="button" data-variant="default">Start focus</button><button id="focusSkip" data-slot="button" data-variant="ghost">Skip</button></div>
-    <div class="focus-settings" id="focusSettings"><label>Focus <input id="focusLength" type="number" min="1" max="120" step="1" value="25" inputmode="numeric" aria-label="Focus minutes"> min</label><span class="focus-divider"></span><label>Break <input id="breakLength" type="number" min="1" max="60" step="1" value="5" inputmode="numeric" aria-label="Break minutes"> min</label></div>
-    <div class="focus-stats" aria-label="Focus statistics"><div class="focus-stat"><span class="stat-label">Today</span><strong id="focusToday">0 min</strong><span id="focusSessions" class="stat-sub">0 sessions</span></div><div class="focus-week"><span class="stat-label">Last 7 days</span><div id="focusChart" class="focus-chart"></div></div></div>
-  </div>
 </section>
 <button id="revealControls" aria-label="Show controls" title="Show controls" hidden>•••</button>
 <footer class="bottom"><div class="tabs-list" data-slot="tabs-list" data-variant="default" role="tablist" aria-label="Timer view">
   <button id="clockTab" data-slot="tabs-trigger" data-state="active" role="tab" aria-controls="clockScreen" aria-selected="true" class="tab selected"><span class="clock-mark" aria-hidden="true"></span>Clock</button>
   <button id="stopwatchTab" data-slot="tabs-trigger" data-state="inactive" role="tab" aria-controls="stopwatchScreen" aria-selected="false" tabindex="-1" class="tab"><span class="stopwatch-mark" aria-hidden="true"></span>Stopwatch</button>
-  <button id="focusTab" data-slot="tabs-trigger" data-state="inactive" role="tab" aria-controls="focusScreen" aria-selected="false" tabindex="-1" class="tab"><span class="focus-mark" aria-hidden="true"></span>Focus</button>
 </div><p class="gesture-hint"><span class="desktop-hint">Two-finger swipe or <kbd>←</kbd><kbd>→</kbd> to switch</span><span class="touch-hint">Swipe left or right to switch</span></p></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 </main><script src="/app.js" defer></script></body></html>

@@ -24,7 +24,7 @@ Switch back to the clock and see the stopwatch in the corner. Choose from five c
 
 ## Make it yours
 
-Choose six clock styles, automatic day/night theme, or Zen mode. Use Focus for Pomodoro sessions and see your daily focus time.
+Choose six styles for both clock and stopwatch. Zen mode hides controls after five seconds of inactivity. Move or tap to reveal them.
 
 Install on iPad: open the app in Safari, tap **Share → Add to Home Screen**. It works offline, too.
 

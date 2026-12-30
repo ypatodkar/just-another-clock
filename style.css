@@ -90,7 +90,7 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
 @keyframes menu-in{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:660px){#theme{min-width:100px;min-height:38px;padding:0 21px 0 27px;font-size:12px}#theme .theme-dot{left:8px;width:13px;height:13px}#theme .chevron{right:8px}.theme-menu{width:176px}.theme-option{min-height:44px}}
 
-/* Expanded clock styles, focus mode, and interactive gestures. */
+/* Expanded clock styles, Zen mode, and interactive gestures. */
 [hidden]{display:none!important}
 #styleTrigger{position:relative;min-height:40px;min-width:82px;padding:0 26px 0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--surface);color:var(--ink);justify-content:flex-start;cursor:pointer}
 #styleTrigger:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
@@ -113,7 +113,7 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
 .chrome-hidden .screen{cursor:none}
 #revealControls{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:7;border:1px solid var(--edge);border-radius:99px;background:var(--surface);color:var(--muted);font-size:13px;letter-spacing:2px;padding:5px 14px;cursor:pointer;opacity:.65}
 #revealControls:focus-visible{opacity:1;outline:2px solid var(--ring)}
-/* clock styles are separate from the familiar mechanical stopwatch. */
+/* Shared display styles for the clock and stopwatch. */
 [data-clock-style="matrix"] .digit{background:var(--bg);border-color:var(--edge);box-shadow:inset 0 0 22px var(--shadow);border-radius:9px}
 [data-clock-style="matrix"] .digit-value{font-family:ui-monospace,monospace;font-weight:900;letter-spacing:-.12em;color:var(--accent);background:radial-gradient(circle,var(--accent) 48%,transparent 54%) 0 0/5px 5px;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 [data-clock-style="matrix"] .digit-line,[data-clock-style="glass"] .digit-line,[data-clock-style="nixie"] .digit-line{display:none}
@@ -137,31 +137,19 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
 .clock[data-groups="3"]{--tile-width:min(12vw,160px,calc(69vw / var(--count)));--tile-height:min(18vw,215px,34vh,calc(95vw / var(--count)));--tile-font:min(15vw,188px,29vh,calc(84vw / var(--count)));gap:clamp(4px,1.25vw,16px)}
 .clock[data-groups="3"] .colon{gap:clamp(8px,2vw,25px)}
 .clock[data-groups="3"] .colon:before,.clock[data-groups="3"] .colon:after{width:clamp(4px,.65vw,9px)}
-.focus-mark{width:14px;height:14px;display:inline-block;border-radius:50%;border:1.5px solid currentColor;position:relative;flex:none}
-.focus-mark:after{content:"";position:absolute;inset:3px;border:1px solid currentColor;border-radius:50%}
-.focus-content{display:flex;align-items:center;flex-direction:column;gap:clamp(10px,2vh,20px);width:100%;max-width:1050px}
-.focus-top{display:flex;align-items:center;gap:12px}.focus-phase{font-size:14px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.focus-status{font-size:12px;color:var(--muted);border:1px solid var(--edge);padding:4px 9px;border-radius:999px}
-.focus-content .focus-digits{--tile-width:min(15vw,176px,calc(70vw / var(--count)));--tile-height:min(19vw,216px,27vh,calc(96vw / var(--count)));--tile-font:min(17vw,188px,23vh,calc(87vw / var(--count)))}
-.focus-content .actions{margin:0}
-.focus-content .actions [data-slot="button"]{min-width:92px;min-height:40px;height:40px}
-#focusStart.is-paused{background:var(--surface);color:var(--accent);border-color:var(--edge)}
-.focus-settings{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:12px}
-.focus-settings label{display:flex;align-items:center;gap:5px}
-.focus-settings input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:7px;text-align:center;padding:6px 3px;width:51px}
-.focus-settings input:focus-visible{outline:2px solid var(--ring)}
-.focus-settings input:disabled{opacity:.6}
-.focus-divider{width:1px;height:20px;background:var(--edge)}
-.focus-stats{width:min(440px,90%);display:flex;align-items:center;gap:20px;justify-content:space-between;border:1px solid var(--edge);border-radius:13px;background:var(--surface);padding:13px 17px}
-.focus-stat{display:grid;gap:3px;min-width:95px}.stat-label{font-size:11px;color:var(--muted)}.focus-stat strong{font-size:24px;letter-spacing:-.04em;font-weight:600}.stat-sub{font-size:11px;color:var(--muted)}
-.focus-week{flex:1;min-width:0;max-width:200px;display:grid;gap:6px}
-.focus-chart{display:flex;gap:6px;align-items:flex-end}.focus-day{flex:1;min-width:0;display:grid;gap:4px;text-align:center;font-size:9px;color:var(--muted)}
-.focus-bar-track{height:28px;display:flex;align-items:flex-end;justify-content:center}.focus-bar-track i{width:100%;max-width:14px;height:var(--bar);border-radius:3px;background:var(--accent);opacity:.8}
-.focus-day .current{color:var(--ink);font-weight:700}
+
 .screen.drag-preview{display:flex;pointer-events:none}
 .screen.dragging{animation:none!important;transform:translateX(var(--drag-x,0px)) rotateY(var(--drag-rotate,0deg));opacity:var(--drag-opacity,1);transition:none!important;will-change:transform,opacity}
-@media(max-width:760px){.topbar{left:14px;right:14px;align-items:flex-start;flex-direction:column;gap:8px}.date-block{display:flex;align-items:center;gap:8px}.topbar .right{width:100%;gap:6px}.right #fullscreen{margin-left:auto}.topbar .date-caption{display:none}#styleTrigger{min-width:70px;min-height:38px;font-size:12px;padding:0 22px 0 9px}#zen{min-width:40px}.theme-menu{max-width:calc(100vw - 28px)}#themeMenu{left:0;right:auto}.screen{padding-top:114px}.tab{min-width:94px;padding:0 10px}.mini{bottom:calc(118px + env(safe-area-inset-bottom))}.focus-content{gap:10px}.focus-stats{padding:10px 12px}.word-clock{font-size:clamp(43px,11vw,100px)}.analog-face{width:min(72vw,42vh,400px)}}
-@media(max-height:650px){.focus-content{gap:8px}.focus-content .focus-digits{--tile-height:min(20vh,150px);--tile-font:min(17vh,134px)}.focus-stats{padding:8px 12px}.focus-stat strong{font-size:18px}.focus-bar-track{height:20px}.focus-content .actions [data-slot="button"]{height:34px;min-height:34px}.focus-settings input{padding:3px}}
-@media(max-height:480px){.topbar{flex-direction:row;align-items:center;gap:6px}.topbar .right{width:auto}.topbar .date-block{display:none}.topbar{justify-content:flex-end}.screen{padding-top:51px;padding-bottom:63px}.focus-content{gap:4px}.focus-content .focus-digits{--tile-height:min(18vh,125px);--tile-font:min(15vh,100px)}.focus-stats{width:min(355px,85%);padding:4px 9px;gap:12px}.focus-stat{gap:0}.focus-stat strong{font-size:16px}.focus-week{gap:2px}.focus-bar-track{height:15px}.focus-content .actions [data-slot="button"]{height:29px;min-height:29px}.focus-settings{gap:6px}.focus-top{gap:6px}.focus-status{padding:2px 6px}.focus-phase{font-size:11px}}
+@media(max-width:760px){.topbar{left:14px;right:14px;align-items:flex-start;flex-direction:column;gap:8px}.date-block{display:flex;align-items:center;gap:8px}.topbar .right{width:100%;gap:6px}.right #fullscreen{margin-left:auto}.topbar .date-caption{display:none}#styleTrigger{min-width:70px;min-height:38px;font-size:12px;padding:0 22px 0 9px}#zen{min-width:40px}.theme-menu{max-width:calc(100vw - 28px)}#themeMenu{left:0;right:auto}.screen{padding-top:114px}.tab{min-width:94px;padding:0 10px}.mini{bottom:calc(118px + env(safe-area-inset-bottom))}.word-clock{font-size:clamp(43px,11vw,100px)}.analog-face{width:min(72vw,42vh,400px)}}
+
+@media(max-height:480px){.topbar{flex-direction:row;align-items:center;gap:6px}.topbar .right{width:auto}.topbar .date-block{display:none}.topbar{justify-content:flex-end}.screen{padding-top:51px;padding-bottom:63px}}
 
 @media(max-width:365px){.topbar .right{gap:3px}#theme{min-width:85px;padding-left:24px;padding-right:17px}#styleTrigger{min-width:63px;padding-right:18px;padding-left:7px}#zen{min-width:35px;padding:0 6px}#format{padding:0 6px}#fullscreen{width:29px}.tab{min-width:83px;padding:0 7px}}
+
+/* The stopwatch uses the selected clock style, including non-digit faces. */
+.analog-watch{width:min(45vw,43vh,390px)}
+.word-watch{display:flex;flex-direction:column;align-items:center;gap:.16em;width:min(86vw,980px);font-size:clamp(32px,6.3vw,96px);line-height:1.15}
+.word-watch span{display:block;text-wrap:balance}
+.watch-content:has(.analog-face:not([hidden])) .mode-label,.watch-content:has(.word-watch:not([hidden])) .mode-label{font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+@media(max-width:660px){.analog-watch{width:min(64vw,38vh,350px)}.word-watch{font-size:clamp(29px,8vw,58px)}}
+@media(max-height:480px){.analog-watch{width:min(35vw,30vh,200px)}.word-watch{font-size:clamp(22px,7vh,40px);gap:.05em}}
