@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Just Another Clock",
+  "short_name": "Just Clock",
+  "description": "Minimal flip clock and persistent stopwatch. Offline, ad-free.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0c0d",
+  "theme_color": "#0c0c0d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
