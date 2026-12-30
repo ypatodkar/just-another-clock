@@ -47,10 +47,13 @@ function drawFlip(container,next,previous,animate=true){
   container.setAttribute('aria-label',next);
   return next;
 }
+let previousDate='';
 function drawClock(){
   const now=new Date(), h=twelveHour?(now.getHours()%12||12):now.getHours();
+  const dateKey=now.toDateString();
+  if(dateKey!==previousDate){$('today').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});previousDate=dateKey;}
   previousClock=drawFlip($('clock'),pad(h)+':'+pad(now.getMinutes()),previousClock,view==='clock');
-  $('ampm').textContent=twelveHour?(now.getHours()<12?'AM':'PM'):'24 HOUR';
+  $('ampm').textContent=twelveHour?(now.getHours()<12?'AM':'PM'):'24-hour time';
 }
 function drawWatch(){
   const ms=elapsedMs(), time=formatted(ms);
@@ -72,7 +75,9 @@ function switchView(next,direction){
     const screen=$(id);screen.classList.remove('enter-left','enter-right');screen.classList.toggle('active',next===name);
     if(next===name){void screen.offsetWidth;screen.classList.add(direction||(next==='stopwatch'?'enter-right':'enter-left'));}
   }
-  $('clockTab').classList.toggle('selected',next==='clock');$('stopwatchTab').classList.toggle('selected',next==='stopwatch');
+  for(const [id,name] of [['clockTab','clock'],['stopwatchTab','stopwatch']]){
+    const tab=$(id), active=next===name;tab.classList.toggle('selected',active);tab.dataset.state=active?'active':'inactive';tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+  }
   if(next==='clock')acquireWakeLock();drawWatch();
 }
 $('startPause').addEventListener('click',()=>{
@@ -92,9 +97,42 @@ $('fullscreen').addEventListener('click',async()=>{
  acquireWakeLock();
 });
 function notify(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800);}
+function toggleView(direction){switchView(view==='clock'?'stopwatch':'clock',direction);}
+// Trackpads emit wheel events, not touch events. Accumulate a horizontal gesture
+// and consume its momentum until the wheel stream has been idle.
+let wheelDistance=0,wheelLocked=false,lastWheelAt=-Infinity;
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
+  const scale=e.deltaMode===1?16:e.deltaMode===2?window.innerWidth:1;
+  const x=e.deltaX*scale,y=e.deltaY*scale;
+  const now=performance.now();
+  if(now-lastWheelAt>240){wheelDistance=0;wheelLocked=false;}
+  if(wheelLocked){
+    lastWheelAt=now;
+    if(Math.abs(x)>Math.abs(y)&&e.cancelable)e.preventDefault();
+    return;
+  }
+  if(Math.abs(x)<1||Math.abs(x)<Math.abs(y)*1.2){return;}
+  lastWheelAt=now;
+  if(e.cancelable)e.preventDefault();
+  if(wheelDistance&&Math.sign(x)!==Math.sign(wheelDistance))wheelDistance=0;
+  wheelDistance+=x;
+  if(Math.abs(wheelDistance)>=60){
+    wheelLocked=true;toggleView(wheelDistance>0?'enter-right':'enter-left');
+  }
+},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    const wasTab=e.target.getAttribute?.('role')==='tab';
+    toggleView(e.key==='ArrowRight'?'enter-right':'enter-left');
+    if(wasTab)$(view==='clock'?'clockTab':'stopwatchTab').focus();
+  }
+});
 let touchStart=null;
 document.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
-document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)switchView(view==='clock'?'stopwatch':'clock',dx<0?'enter-right':'enter-left');},{passive:true});
+document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)toggleView(dx<0?'enter-right':'enter-left');},{passive:true});
 document.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawClock();drawWatch();acquireWakeLock();}});
 window.addEventListener('pageshow',()=>{drawClock();drawWatch();acquireWakeLock();});
