@@ -158,18 +158,26 @@ async function acquireWakeLock(){
   if(document.visibilityState!=='visible'||!('wakeLock' in navigator)||wakeLock)return;
   try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch{}
 }
-function switchView(next,direction){
-  clearPreview();
-  if(view===next)return;
+function syncView(next){
   view=next;revealChrome();
-  for(const [id,name] of [['clockScreen','clock'],['stopwatchScreen','stopwatch']]){
-    const screen=$(id);screen.classList.remove('enter-left','enter-right');screen.classList.toggle('active',next===name);
-    if(next===name){void screen.offsetWidth;screen.classList.add(direction||(next==='stopwatch'?'enter-right':'enter-left'));}
-  }
-  for(const [id,name] of [['clockTab','clock'],['stopwatchTab','stopwatch']]){
-    const tab=$(id), active=next===name;tab.classList.toggle('selected',active);tab.dataset.state=active?'active':'inactive';tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+  for(const name of ['clock','stopwatch']){
+    const screen=$(screenId(name)),tab=$(name+'Tab'),active=next===name;
+    screen.classList.toggle('active',active);
+    screen.toggleAttribute('inert',!active);
+    if(active)screen.removeAttribute('aria-hidden');else screen.setAttribute('aria-hidden','true');
+    tab.classList.toggle('selected',active);tab.dataset.state=active?'active':'inactive';tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
   }
   acquireWakeLock();drawWatch();
+}
+function switchView(next,direction){
+  if(next===view)return;
+  if(reducedMotion.matches){finishMotion();syncView(next);return;}
+  if(motion){
+    // Reversing during settlement reuses the exact current visual position.
+    settleMotion(next===motion.to);return;
+  }
+  beginMotion(direction?(direction==='enter-right'?-1:1):(next==='stopwatch'?-1:1));
+  settleMotion(true);
 }
 $('startPause').addEventListener('click',()=>{
   if(state.running){state.elapsedMs=elapsedMs();state.startedAt=null;state.running=false;}
@@ -203,51 +211,111 @@ document.addEventListener('pointerdown',revealChrome,{passive:true});
 document.addEventListener('keydown',revealChrome);
 document.addEventListener('focusin',revealChrome);
 syncZen();
-// Swipe follows the finger; clock and stopwatch remain the swipe pair.
-let preview=null;
+// One continuous animation for touch, trackpad, keyboard and button navigation.
+// Only compositor-friendly transforms and opacity change during motion.
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let motion=null, motionFrame=0;
 function alternateView(){return view==='clock'?'stopwatch':'clock';}
-function clearPreview(){
-  if(!preview)return;
-  for(const id of [preview.current,preview.next]){
-    const screen=$(id);screen.classList.remove('dragging','drag-preview');screen.style.removeProperty('--drag-x');screen.style.removeProperty('--drag-rotate');screen.style.removeProperty('--drag-opacity');screen.removeAttribute('aria-hidden');
-  }
-  preview=null;
-}
 function screenId(name){return {clock:'clockScreen',stopwatch:'stopwatchScreen'}[name];}
-function showPreview(dx){
-  if(Math.abs(dx)<3){clearPreview();return;}
-  const current=screenId(view),next=screenId(alternateView()),width=Math.max(1,$('app').clientWidth),direction=Math.sign(dx);
-  if(!preview||preview.current!==current||preview.next!==next){clearPreview();preview={current,next};}
-  const progress=Math.min(.42,Math.abs(dx)/width),shift=direction*progress*width;
-  const from=$(current),to=$(next);
-  from.classList.remove('enter-left','enter-right');from.classList.add('dragging');to.classList.add('dragging','drag-preview');to.setAttribute('aria-hidden','true');
-  from.style.setProperty('--drag-x',shift+'px');from.style.setProperty('--drag-rotate',direction*progress*35+'deg');from.style.setProperty('--drag-opacity',String(1-progress*.55));
-  to.style.setProperty('--drag-x',(shift-direction*width*.68)+'px');to.style.setProperty('--drag-rotate',-direction*12+'deg');to.style.setProperty('--drag-opacity',String(Math.min(1,progress*2.5)));
+function finishMotion(){
+  cancelAnimationFrame(motionFrame);motionFrame=0;
+  if(!motion)return;
+  for(const name of [motion.from,motion.to]){
+    const panel=$(screenId(name));
+    panel.classList.remove('motion-panel');
+    panel.style.removeProperty('--motion-x');
+    panel.style.removeProperty('--motion-rotation');
+    panel.style.removeProperty('--motion-opacity');
+    panel.style.removeProperty('--motion-scale');
+  }
+  motion=null;
 }
-
+function beginMotion(direction){
+  const width=Math.max(1,$(screenId(view)).clientWidth);
+  motion={from:view,to:alternateView(),direction,travel:width*.84,progress:0,settling:false};
+  for(const name of [motion.from,motion.to]){
+    const panel=$(screenId(name));panel.classList.add('motion-panel');
+    if(name!==view){panel.setAttribute('inert','');panel.setAttribute('aria-hidden','true');}
+  }
+  drawClock();drawWatch();
+  renderMotion(0);
+}
+function renderMotion(progress){
+  if(!motion)return;
+  const p=Math.min(1,Math.max(0,progress)),d=motion.direction,w=motion.travel;
+  motion.progress=p;
+  const paint=(name,x,rotation,opacity,scale)=>{
+    const panel=$(screenId(name));
+    panel.style.setProperty('--motion-x',x+'px');
+    panel.style.setProperty('--motion-rotation',rotation+'deg');
+    panel.style.setProperty('--motion-opacity',String(opacity));
+    panel.style.setProperty('--motion-scale',String(scale));
+  };
+  paint(motion.from,d*p*w,d*p*11,1-p,1-.045*p);
+  paint(motion.to,-d*(1-p)*w,-d*(1-p)*11,p,1-.045*(1-p));
+}
+function previewMotion(dx){
+  if(reducedMotion.matches||motion?.settling)return;
+  if(Math.abs(dx)<2){if(motion)renderMotion(0);return;}
+  const direction=Math.sign(dx);
+  if(!motion)beginMotion(direction);
+  else if(motion.direction!==direction){finishMotion();beginMotion(direction);}
+  const current=motion;
+  current.pending=Math.min(1,Math.abs(dx)/current.travel);
+  if(!motionFrame)motionFrame=requestAnimationFrame(()=>{
+    motionFrame=0;if(motion===current&&!current.settling)renderMotion(current.pending);
+  });
+}
+function settleMotion(commit,velocity=0){
+  if(!motion)return;
+  const current=motion;
+  cancelAnimationFrame(motionFrame);motionFrame=0;
+  if(!current.settling&&current.pending!==undefined)renderMotion(current.pending);
+  current.settling=true;
+  const target=commit?1:0,from=current.progress;
+  const next=commit?current.to:current.from;
+  if(view!==next)syncView(next);
+  if(reducedMotion.matches||Math.abs(target-from)<.001){finishMotion();return;}
+  const distance=Math.abs(target-from);
+  // A short flick settles briskly; a slow or canceled drag eases to rest.
+  const duration=Math.min(390,Math.max(150,160+distance*225-Math.min(90,Math.abs(velocity)*55)));
+  const start=performance.now();
+  const tick=now=>{
+    if(motion!==current)return;
+    const t=Math.min(1,Math.max(0,(now-start)/duration));
+    const eased=1-Math.pow(1-t,3);
+    renderMotion(from+(target-from)*eased);
+    if(t<1)motionFrame=requestAnimationFrame(tick);else finishMotion();
+  };
+  motionFrame=requestAnimationFrame(tick);
+}
 function toggleView(direction){switchView(alternateView(),direction);}
-// Trackpads emit wheel events, not touch events. Accumulate a horizontal gesture
-// and consume its momentum until the wheel stream has been idle.
+reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)finishMotion();});
+// Trackpads emit wheel events. Lock until the entire momentum stream ends.
 let wheelDistance=0,wheelLocked=false,lastWheelAt=-Infinity,wheelReset;
+function endWheel(){
+  if(!wheelLocked&&motion&&!motion.settling)settleMotion(false);
+  wheelDistance=0;wheelLocked=false;
+}
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey||e.metaKey||pickerOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
   const scale=e.deltaMode===1?16:e.deltaMode===2?window.innerWidth:1;
-  const x=e.deltaX*scale,y=e.deltaY*scale;
-  const now=performance.now();
-  if(now-lastWheelAt>240){wheelDistance=0;wheelLocked=false;clearPreview();}
+  const x=e.deltaX*scale,y=e.deltaY*scale,now=performance.now();
+  if(now-lastWheelAt>260)endWheel();
   if(wheelLocked){
-    lastWheelAt=now;clearTimeout(wheelReset);wheelReset=setTimeout(()=>{wheelDistance=0;wheelLocked=false;clearPreview();},260);
+    lastWheelAt=now;clearTimeout(wheelReset);wheelReset=setTimeout(endWheel,260);
     if(Math.abs(x)>Math.abs(y)&&e.cancelable)e.preventDefault();
     return;
   }
-  if(Math.abs(x)<1||Math.abs(x)<Math.abs(y)*1.2){return;}
-  lastWheelAt=now;
+  if(Math.abs(x)<1||Math.abs(x)<Math.abs(y)*1.2)return;
   if(e.cancelable)e.preventDefault();
-  if(wheelDistance&&Math.sign(x)!==Math.sign(wheelDistance))wheelDistance=0;
-  wheelDistance+=x;revealChrome();showPreview(-wheelDistance*2.5);
-  clearTimeout(wheelReset);wheelReset=setTimeout(()=>{wheelDistance=0;wheelLocked=false;clearPreview();},260);
+  // Ignore new gestures during the brief settling animation.
+  if(motion?.settling){wheelLocked=true;lastWheelAt=now;clearTimeout(wheelReset);wheelReset=setTimeout(endWheel,260);return;}
+  lastWheelAt=now;wheelDistance+=x;revealChrome();previewMotion(-wheelDistance*2.5);
+  clearTimeout(wheelReset);wheelReset=setTimeout(endWheel,260);
   if(Math.abs(wheelDistance)>=60){
-    wheelLocked=true;toggleView(wheelDistance>0?'enter-right':'enter-left');
+    wheelLocked=true;
+    if(motion)settleMotion(true,Math.abs(x)/16);else toggleView(wheelDistance>0?'enter-right':'enter-left');
   }
 },{passive:false});
 document.addEventListener('keydown',e=>{
@@ -256,14 +324,39 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     const wasTab=e.target.getAttribute?.('role')==='tab';
     toggleView(e.key==='ArrowRight'?'enter-right':'enter-left');
-    if(wasTab)$({clock:'clockTab',stopwatch:'stopwatchTab'}[view]).focus();
+    if(wasTab)$(view+'Tab').focus();
   }
 });
 let touchStart=null;
-document.addEventListener('touchstart',e=>{clearPreview();touchStart=!pickerOpen&&!e.target.closest?.('button,input,.theme-control')&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
-document.addEventListener('touchmove',e=>{if(!touchStart||e.touches.length!==1){clearPreview();return;}const dx=e.touches[0].clientX-touchStart.x,dy=e.touches[0].clientY-touchStart.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.25){showPreview(dx);if(e.cancelable)e.preventDefault();}else clearPreview();},{passive:false});
-document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length){clearPreview();return;}const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;clearPreview();if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)toggleView(dx<0?'enter-right':'enter-left');},{passive:true});
-document.addEventListener('touchcancel',()=>{touchStart=null;clearPreview();},{passive:true});
+document.addEventListener('touchstart',e=>{
+  if(motion?.settling||pickerOpen||e.target.closest?.('button,input,.theme-control')||e.touches.length!==1){touchStart=null;return;}
+  const t=e.touches[0],now=performance.now();
+  touchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastAt:now,velocity:0,axis:null};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!touchStart||e.touches.length!==1){if(motion&&!motion.settling)settleMotion(false);touchStart=null;return;}
+  const t=e.touches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y,now=performance.now();
+  if(!touchStart.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)touchStart.axis=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
+  if(touchStart.axis!=='x')return;
+  const dt=Math.max(8,now-touchStart.lastAt);
+  touchStart.velocity=.65*(t.clientX-touchStart.lastX)/dt+.35*touchStart.velocity;
+  touchStart.lastX=t.clientX;touchStart.lastAt=now;
+  previewMotion(dx);
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener('touchend',e=>{
+  if(!touchStart)return;
+  const start=touchStart;touchStart=null;
+  if(!e.changedTouches.length||start.axis!=='x'){if(motion&&!motion.settling)settleMotion(false);return;}
+  const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
+  const velocity=performance.now()-start.lastAt>100?0:start.velocity;
+  const threshold=Math.min(120,Math.max(65,$(screenId(view)).clientWidth*.14));
+  const commit=Math.abs(dx)>Math.abs(dy)*1.2&&(Math.abs(dx)>=threshold||(Math.abs(dx)>24&&Math.sign(dx)===Math.sign(velocity)&&Math.abs(velocity)>.45));
+  if(motion&&!motion.settling){previewMotion(dx);settleMotion(commit,velocity);}
+  else if(commit&&!motion)toggleView(dx<0?'enter-right':'enter-left');
+},{passive:true});
+document.addEventListener('touchcancel',()=>{touchStart=null;if(motion&&!motion.settling)settleMotion(false);},{passive:true});
+window.addEventListener('resize',()=>{touchStart=null;if(motion)finishMotion();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawClock();drawWatch();acquireWakeLock();}});
 window.addEventListener('pageshow',()=>{drawClock();drawWatch();acquireWakeLock();});
 drawClock();drawWatch();acquireWakeLock();

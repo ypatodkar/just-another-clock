@@ -56,9 +56,6 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
 .clock-mark,.stopwatch-mark{width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;position:relative;display:inline-block;flex:none}.clock-mark:after,.stopwatch-mark:after{content:"";position:absolute;left:50%;top:2px;width:1.5px;height:4px;background:currentColor;transform-origin:bottom;transform:rotate(-35deg)}.stopwatch-mark:before{content:"";width:5px;height:1.5px;background:currentColor;position:absolute;top:-4px;left:3px}.stopwatch-mark:after{transform:rotate(25deg)}
 .gesture-hint{margin:0;color:var(--muted);font-size:11px;white-space:nowrap;letter-spacing:.01em}.gesture-hint kbd{font:inherit;display:inline-block;padding:1px 5px;border:1px solid var(--edge);border-radius:4px;margin:0 2px}.touch-hint{display:none}
 #toast{pointer-events:none;position:absolute;top:90px;left:50%;transform:translateX(-50%);max-width:90%;padding:12px 20px;border:1px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);opacity:0;transition:opacity .2s;font-size:12px;text-align:center;z-index:8}#toast.show{opacity:1}
-.screen.enter-right{animation:enter-right .4s cubic-bezier(.2,.75,.3,1) both}.screen.enter-left{animation:enter-left .4s cubic-bezier(.2,.75,.3,1) both}
-@keyframes enter-right{from{opacity:0;transform:translateX(5vw) rotateY(-28deg)}to{opacity:1;transform:translateX(0) rotateY(0)}}
-@keyframes enter-left{from{opacity:0;transform:translateX(-5vw) rotateY(28deg)}to{opacity:1;transform:translateX(0) rotateY(0)}}
 @media(pointer:coarse){.desktop-hint{display:none}.touch-hint{display:inline}}
 @media(max-width:660px){.topbar{top:calc(18px + env(safe-area-inset-top));left:16px;right:16px;gap:8px}.date{font-size:12px}.date-caption{font-size:10px}.right{gap:5px}.theme-control{border-radius:9px}[data-slot="button"]{min-height:38px;padding:0 9px}[data-slot="button"][data-size="icon"]{width:32px}[data-slot="select-trigger"]{min-width:89px;padding-left:23px;padding-right:18px;font-size:12px}.theme-dot{left:8px;width:10px;height:10px}.chevron{right:7px}.clock{--tile-height:min(29vw,42vh,calc(112vw / var(--count)));--tile-font:min(23vw,36vh,calc(94vw / var(--count)));gap:7px}.mini{bottom:calc(112px + env(safe-area-inset-bottom));right:16px;min-height:48px;min-width:145px}.mini #miniTime{font-size:16px}.mini-label{font-size:9px}.bottom{bottom:calc(20px + env(safe-area-inset-bottom))}.screen{padding:80px 10px 145px}}
 @media(max-width:365px){.date-caption{display:none}.right{gap:2px}.date{white-space:normal}.tab{min-width:105px}}
@@ -138,8 +135,6 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
 .clock[data-groups="3"] .colon{gap:clamp(8px,2vw,25px)}
 .clock[data-groups="3"] .colon:before,.clock[data-groups="3"] .colon:after{width:clamp(4px,.65vw,9px)}
 
-.screen.drag-preview{display:flex;pointer-events:none}
-.screen.dragging{animation:none!important;transform:translateX(var(--drag-x,0px)) rotateY(var(--drag-rotate,0deg));opacity:var(--drag-opacity,1);transition:none!important;will-change:transform,opacity}
 @media(max-width:760px){.topbar{left:14px;right:14px;align-items:flex-start;flex-direction:column;gap:8px}.date-block{display:flex;align-items:center;gap:8px}.topbar .right{width:100%;gap:6px}.right #fullscreen{margin-left:auto}.topbar .date-caption{display:none}#styleTrigger{min-width:70px;min-height:38px;font-size:12px;padding:0 22px 0 9px}#zen{min-width:40px}.theme-menu{max-width:calc(100vw - 28px)}#themeMenu{left:0;right:auto}.screen{padding-top:114px}.tab{min-width:94px;padding:0 10px}.mini{bottom:calc(118px + env(safe-area-inset-bottom))}.word-clock{font-size:clamp(43px,11vw,100px)}.analog-face{width:min(72vw,42vh,400px)}}
 
 @media(max-height:480px){.topbar{flex-direction:row;align-items:center;gap:6px}.topbar .right{width:auto}.topbar .date-block{display:none}.topbar{justify-content:flex-end}.screen{padding-top:51px;padding-bottom:63px}}
@@ -188,7 +183,7 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
   --content-gap:clamp(10px,2.2vmin,24px);
   --details-space:calc(46px + 22px + 2 * var(--content-gap) + 8px);
 }
-.screen.active,.screen.drag-preview{
+.screen.active{
   display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,1fr) auto;
   align-items:center;justify-items:center;
@@ -262,4 +257,25 @@ select option{background:var(--surface);color:var(--ink)}.chevron{position:absol
   .actions [data-slot="button"]{height:36px;min-height:36px}
   .mini{min-height:36px;padding:5px 10px!important}
   .mini-label{display:none}
+}
+
+
+/* Shared, interruptible swipe transition. Both faces stay in the same grid
+   track until the gesture settles, rather than restarting an entry keyframe. */
+.screen.motion-panel{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;justify-items:center;
+  pointer-events:none;
+  will-change:transform,opacity;
+  transform:translate3d(var(--motion-x,0px),0,0)
+    rotateY(var(--motion-rotation,0deg)) scale(var(--motion-scale,1));
+  opacity:var(--motion-opacity,0);
+  animation:none;
+  transition:none;
+  backface-visibility:hidden;
+}
+@media(prefers-reduced-motion:reduce){
+  .screen.motion-panel{transform:none}
 }
