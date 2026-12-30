@@ -8,41 +8,54 @@ try { state=JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
 state={elapsedMs:Math.max(0,Number(state?.elapsedMs)||0), startedAt: Number(state?.startedAt)||null, running:!!state?.running};
 if(state.running && !state.startedAt) state.running=false;
 let twelveHour=localStorage.getItem(formatKey)!=='24';
-let view='clock', previousClock='', wakeLock=null;
+const themeKey='just-clock-theme-v1';
+const themes=['midnight','paper','forest','ocean','amber'];
+let theme=localStorage.getItem(themeKey)||'midnight';
+if(!themes.includes(theme))theme='midnight';
+function applyTheme(){document.documentElement.dataset.theme=theme;$('theme').value=theme;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();}
+$('theme').addEventListener('change',()=>{theme=$('theme').value;localStorage.setItem(themeKey,theme);applyTheme();});
+applyTheme();
+let view='clock', previousClock='', previousWatch='', wakeLock=null;
 const pad=x=>String(x).padStart(2,'0');
 function elapsedMs(){return state.elapsedMs+(state.running?Math.max(0,Date.now()-state.startedAt):0);}
-function formatted(ms,precision=false){
-  const total=Math.floor(ms/1000), hours=Math.floor(total/3600), minutes=Math.floor(total/60)%60, seconds=total%60;
-  const base=[hours,minutes,seconds].map(pad).join(':');
-  return precision?base+'<span class="hundredths">.'+pad(Math.floor(ms%1000/10))+'</span>':base;
+function formatted(ms){
+  const total=Math.floor(ms/1000);
+  return pad(Math.floor(total/60))+':'+pad(total%60);
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}}
-function digits(value){return value.split('').map((d,i)=>'<div class="digit" data-index="'+i+'"><div class="digit-upper"></div><div class="digit-lower"></div><div class="digit-value">'+d+'</div><div class="digit-line"></div></div>').join('');}
-function makeGroup(value,old,group){return '<div class="flip-group" data-group="'+group+'">'+digits(value)+'</div>';}
+function digits(value){
+  return value.split('').map((d,i)=>'<div class="digit" data-index="'+i+'"><div class="digit-value">'+d+'</div><div class="digit-upper"><span>'+d+'</span></div><div class="digit-still"><span>'+d+'</span></div><div class="digit-lower"><span>'+d+'</span></div><div class="digit-line"></div></div>').join('');
+}
+function makeGroup(value,group){return '<div class="flip-group" data-group="'+group+'">'+digits(value)+'</div>';}
+function drawFlip(container,next,previous,animate=true){
+  if(next===previous)return next;
+  const values=next.split(':'), oldGroups=previous.split(':');
+  if(!previous||oldGroups.some((g,i)=>g.length!==values[i].length)){
+    container.innerHTML=makeGroup(values[0],0)+'<div class="colon">:</div>'+makeGroup(values[1],1);
+    container.style.setProperty('--count',values[0].length+values[1].length);
+  } else for(let g=0;g<2;g++)for(let i=0;i<values[g].length;i++){
+    const digit=container.querySelector('[data-group="'+g+'"] [data-index="'+i+'"]');
+    const old=oldGroups[g][i],current=values[g][i];
+    if(old===current)continue;
+    digit.classList.remove('flip');
+    digit.querySelector('.digit-value').textContent=current;
+    digit.querySelector('.digit-upper span').textContent=old;
+    digit.querySelector('.digit-lower span').textContent=current;
+    digit.querySelector('.digit-still span').textContent=old;
+    if(animate){void digit.offsetWidth;digit.classList.add('flip');}
+  }
+  container.setAttribute('aria-label',next);
+  return next;
+}
 function drawClock(){
   const now=new Date(), h=twelveHour?(now.getHours()%12||12):now.getHours();
-  const values=[pad(h),pad(now.getMinutes())];
-  const next=values.join(':'), clock=$('clock');
-  if(next!==previousClock){
-    const oldGroups=previousClock.split(':');
-    if(!previousClock) clock.innerHTML=makeGroup(values[0],null,0)+'<div class="colon">:</div>'+makeGroup(values[1],null,1);
-    else {
-      for(let g=0;g<2;g++)for(let i=0;i<2;i++){
-        const digit=clock.querySelector('[data-group="'+g+'"] [data-index="'+i+'"]');
-        if(!digit)continue;
-        const old=oldGroups[g]?.[i],current=values[g][i];
-        if(old!==current){
-          digit.querySelector('.digit-value').textContent=current;
-          digit.classList.remove('flip');void digit.offsetWidth;digit.classList.add('flip');
-        }
-      }
-    }
-    previousClock=next;
-  }
+  previousClock=drawFlip($('clock'),pad(h)+':'+pad(now.getMinutes()),previousClock,view==='clock');
   $('ampm').textContent=twelveHour?(now.getHours()<12?'AM':'PM'):'24 HOUR';
 }
 function drawWatch(){
-  const ms=elapsedMs(); $('elapsed').innerHTML=formatted(ms,true);$('miniTime').textContent=formatted(ms);
+  const ms=elapsedMs(), time=formatted(ms);
+  previousWatch=drawFlip($('elapsed'),time,previousWatch,view==='stopwatch');
+  $('miniTime').textContent=time;
   $('miniStopwatch').classList.toggle('hidden', !state.running);
   $('miniStopwatch').setAttribute('aria-label','Stopwatch running: '+formatted(ms)+'. Open stopwatch.');
   $('startPause').textContent=state.running?'Pause':'Start';
@@ -53,7 +66,12 @@ async function acquireWakeLock(){
   try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch{}
 }
 function switchView(next){
-  view=next;$('clockScreen').classList.toggle('active',next==='clock');$('stopwatchScreen').classList.toggle('active',next==='stopwatch');
+  if(view===next)return;
+  view=next;
+  for(const [id,name] of [['clockScreen','clock'],['stopwatchScreen','stopwatch']]){
+    const screen=$(id);screen.classList.remove('enter-left','enter-right');screen.classList.toggle('active',next===name);
+    if(next===name){void screen.offsetWidth;screen.classList.add(next==='stopwatch'?'enter-right':'enter-left');}
+  }
   $('clockTab').classList.toggle('selected',next==='clock');$('stopwatchTab').classList.toggle('selected',next==='stopwatch');
   if(next==='clock')acquireWakeLock();drawWatch();
 }
@@ -80,6 +98,6 @@ document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.lengt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawClock();drawWatch();acquireWakeLock();}});
 window.addEventListener('pageshow',()=>{drawClock();drawWatch();acquireWakeLock();});
 drawClock();drawWatch();acquireWakeLock();
-setInterval(()=>{drawClock();drawWatch();},50);
+setInterval(()=>{drawClock();drawWatch();},100);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
