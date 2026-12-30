@@ -6,7 +6,7 @@ An ad-free, dependency-free iPad-friendly flip clock and stopwatch PWA.
 - Large landscape/portrait flip-style time display
 - 12/24-hour format toggle
 - Flip-style stopwatch in minutes and seconds (MM:SS), with start/pause/reset; minutes expand beyond 99
-- Swipe left to stopwatch and right to clock, with animated 3D view transitions
+- Swipe left or right to switch between clock and stopwatch, with animated 3D view transitions
 - Five persistent color themes: Midnight, Paper, Forest, Ocean, Amber
 - Stopwatch continues while showing clock, when backgrounded, or while device is locked; elapsed time is calculated from saved wall-clock timestamps when reopened
 - Running stopwatch mini-indicator on clock screen, tap to return
