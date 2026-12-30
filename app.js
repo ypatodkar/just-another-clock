@@ -65,12 +65,12 @@ async function acquireWakeLock(){
   if(document.visibilityState!=='visible'||!('wakeLock' in navigator)||wakeLock)return;
   try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch{}
 }
-function switchView(next){
+function switchView(next,direction){
   if(view===next)return;
   view=next;
   for(const [id,name] of [['clockScreen','clock'],['stopwatchScreen','stopwatch']]){
     const screen=$(id);screen.classList.remove('enter-left','enter-right');screen.classList.toggle('active',next===name);
-    if(next===name){void screen.offsetWidth;screen.classList.add(next==='stopwatch'?'enter-right':'enter-left');}
+    if(next===name){void screen.offsetWidth;screen.classList.add(direction||(next==='stopwatch'?'enter-right':'enter-left'));}
   }
   $('clockTab').classList.toggle('selected',next==='clock');$('stopwatchTab').classList.toggle('selected',next==='stopwatch');
   if(next==='clock')acquireWakeLock();drawWatch();
@@ -93,8 +93,9 @@ $('fullscreen').addEventListener('click',async()=>{
 });
 function notify(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800);}
 let touchStart=null;
-document.addEventListener('touchstart',e=>{if(e.touches.length===1)touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
-document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)switchView(dx<0?'stopwatch':'clock');},{passive:true});
+document.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)switchView(view==='clock'?'stopwatch':'clock',dx<0?'enter-right':'enter-left');},{passive:true});
+document.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawClock();drawWatch();acquireWakeLock();}});
 window.addEventListener('pageshow',()=>{drawClock();drawWatch();acquireWakeLock();});
 drawClock();drawWatch();acquireWakeLock();
