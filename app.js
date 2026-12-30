@@ -12,8 +12,57 @@ const themeKey='just-clock-theme-v1';
 const themes=['midnight','paper','forest','ocean','amber'];
 let theme=localStorage.getItem(themeKey)||'midnight';
 if(!themes.includes(theme))theme='midnight';
-function applyTheme(){document.documentElement.dataset.theme=theme;$('theme').value=theme;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();}
-$('theme').addEventListener('change',()=>{theme=$('theme').value;localStorage.setItem(themeKey,theme);applyTheme();});
+const themeControl=$('themeControl'),themeTrigger=$('theme'),themeMenu=$('themeMenu');
+const themeOptions=Array.from(themeMenu.querySelectorAll('[data-theme-option]'));
+let themeOpen=false;
+function applyTheme(){
+  document.documentElement.dataset.theme=theme;
+  const selected=themeOptions.find(option=>option.dataset.themeOption===theme);
+  const name=selected.querySelector('span:nth-child(2)').textContent;
+  $('themeName').textContent=name;
+  themeTrigger.querySelector('.theme-dot').dataset.preview=theme;
+  themeTrigger.setAttribute('aria-label','Color theme: '+name);
+  themeOptions.forEach(option=>option.setAttribute('aria-selected',String(option.dataset.themeOption===theme)));
+  document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+}
+function openTheme(index=themes.indexOf(theme)){
+  themeOpen=true;themeMenu.hidden=false;themeTrigger.setAttribute('aria-expanded','true');
+  themeOptions[index].focus();
+}
+function closeTheme(restoreFocus=false){
+  if(!themeOpen)return;
+  themeOpen=false;themeMenu.hidden=true;themeTrigger.setAttribute('aria-expanded','false');
+  if(restoreFocus)themeTrigger.focus();
+}
+function chooseTheme(next){
+  if(!themes.includes(next))return;
+  theme=next;
+  try{localStorage.setItem(themeKey,theme);}catch{}
+  applyTheme();closeTheme(true);
+}
+themeTrigger.addEventListener('click',()=>themeOpen?closeTheme(true):openTheme());
+themeTrigger.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openTheme();e.stopPropagation();}
+});
+themeOptions.forEach((option,index)=>{
+  option.addEventListener('click',()=>chooseTheme(option.dataset.themeOption));
+  option.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeTheme(true);return;}
+    if(e.key==='Tab'){closeTheme(true);return;}
+    let next=index;
+    if(e.key==='ArrowDown')next=(index+1)%themeOptions.length;
+    else if(e.key==='ArrowUp')next=(index+themeOptions.length-1)%themeOptions.length;
+    else if(e.key==='Home')next=0;
+    else if(e.key==='End')next=themeOptions.length-1;
+    else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!==' '){
+      const found=themes.findIndex(value=>value.startsWith(e.key.toLowerCase()));
+      if(found<0)return;next=found;
+    }else return;
+    e.preventDefault();e.stopPropagation();themeOptions[next].focus();
+  });
+});
+document.addEventListener('pointerdown',e=>{if(themeOpen&&!themeControl.contains(e.target))closeTheme();});
+themeControl.addEventListener('focusout',e=>{if(themeOpen&&e.relatedTarget&&!themeControl.contains(e.relatedTarget))closeTheme();});
 applyTheme();
 let view='clock', previousClock='', previousWatch='', wakeLock=null;
 const pad=x=>String(x).padStart(2,'0');
@@ -102,7 +151,7 @@ function toggleView(direction){switchView(view==='clock'?'stopwatch':'clock',dir
 // and consume its momentum until the wheel stream has been idle.
 let wheelDistance=0,wheelLocked=false,lastWheelAt=-Infinity;
 document.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
+  if(e.ctrlKey||e.metaKey||themeOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
   const scale=e.deltaMode===1?16:e.deltaMode===2?window.innerWidth:1;
   const x=e.deltaX*scale,y=e.deltaY*scale;
   const now=performance.now();
@@ -122,7 +171,7 @@ document.addEventListener('wheel',e=>{
   }
 },{passive:false});
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||themeOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
     const wasTab=e.target.getAttribute?.('role')==='tab';
@@ -131,7 +180,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 let touchStart=null;
-document.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+document.addEventListener('touchstart',e=>{touchStart=!themeOpen&&!e.target.closest?.('.theme-control')&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
 document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35)toggleView(dx<0?'enter-right':'enter-left');},{passive:true});
 document.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawClock();drawWatch();acquireWakeLock();}});

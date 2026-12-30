@@ -9,7 +9,16 @@
 <header class="topbar">
   <div class="date-block"><span id="today" class="date"></span><span class="date-caption">Local time</span></div>
   <div class="right">
-    <label class="theme-control"><span class="theme-dot" aria-hidden="true"></span><select id="theme" data-slot="select-trigger" aria-label="Color theme"><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="amber">Amber</option></select><span class="chevron" aria-hidden="true"></span></label>
+    <div class="theme-control" id="themeControl">
+      <button type="button" id="theme" data-slot="select-trigger" aria-label="Color theme: Midnight" aria-haspopup="listbox" aria-controls="themeMenu" aria-expanded="false"><span class="theme-dot" data-preview="midnight" aria-hidden="true"></span><span id="themeName">Midnight</span><span class="chevron" aria-hidden="true"></span></button>
+      <div id="themeMenu" class="theme-menu" data-slot="select-content" role="listbox" aria-label="Color themes" hidden>
+        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="midnight" role="option" aria-selected="true" tabindex="-1"><span class="theme-swatch" data-preview="midnight" aria-hidden="true"></span><span>Midnight</span><span class="theme-check" aria-hidden="true"></span></button>
+        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="paper" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="paper" aria-hidden="true"></span><span>Paper</span><span class="theme-check" aria-hidden="true"></span></button>
+        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="forest" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="forest" aria-hidden="true"></span><span>Forest</span><span class="theme-check" aria-hidden="true"></span></button>
+        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="ocean" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="ocean" aria-hidden="true"></span><span>Ocean</span><span class="theme-check" aria-hidden="true"></span></button>
+        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="amber" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="amber" aria-hidden="true"></span><span>Amber</span><span class="theme-check" aria-hidden="true"></span></button>
+      </div>
+    </div>
     <button id="format" data-slot="button" data-variant="outline" aria-label="Toggle 12 or 24 hour format">12H</button>
     <button id="fullscreen" data-slot="button" data-variant="ghost" data-size="icon" aria-label="Fullscreen" title="Fullscreen"><span class="fullscreen-mark" aria-hidden="true"></span></button>
   </div>
