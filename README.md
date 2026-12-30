@@ -1,0 +1,31 @@
+# Just Another Clock
+
+An ad-free, dependency-free iPad-friendly flip clock and stopwatch PWA.
+
+## Features
+- Large landscape/portrait flip-style time display
+- 12/24-hour format toggle
+- Stopwatch with start/pause/reset and hundredths of seconds
+- Swipe left to stopwatch and right to clock
+- Stopwatch continues while showing clock, when backgrounded, or while device is locked; elapsed time is calculated from saved wall-clock timestamps when reopened
+- Running stopwatch mini-indicator on clock screen, tap to return
+- Offline service worker and installable home-screen icon
+- Screen Wake Lock API when supported, while the app is visible
+- No accounts, trackers, advertising, external libraries, or backend
+
+## Deploy free on Vercel
+1. Go to [Vercel](https://vercel.com/new) and log in with GitHub.
+2. Import `ypatodkar/just-another-clock`.
+3. Select **Other** as Framework Preset. Leave Build Command blank and Output Directory as `.` (repository root).
+4. Deploy; Vercel assigns an HTTPS `*.vercel.app` URL.
+5. On iPad, open that URL in Safari, tap **Share → Add to Home Screen**, then open the installed icon.
+
+The Vercel Hobby plan is free for eligible non-commercial personal use, with usage limits. Check Vercel's current terms if the project becomes commercial.
+
+## Local development
+Run `python3 -m http.server 8080` and open http://localhost:8080. PWA service workers and Wake Lock require secure context (HTTPS or localhost).
+
+## Important iPadOS limitations
+A PWA cannot keep executing continuously in the background or guarantee staying awake when the app is not visible. The stopwatch saves a start timestamp so the correct time is calculated on return; it does not display an always-updating timer outside the app. Wake Lock availability varies by Safari/iPadOS, and locks are released when the page becomes hidden.
+
+The design uses original CSS/SVG elements, not proprietary Zen Flip Clock assets.
