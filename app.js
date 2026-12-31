@@ -5,8 +5,18 @@ const storageKey='just-clock-stopwatch-v1';
 const formatKey='just-clock-format-v1';
 let state;
 try { state=JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
-state={elapsedMs:Math.max(0,Number(state?.elapsedMs)||0), startedAt: Number(state?.startedAt)||null, running:!!state?.running};
+const oldState=state;
+const eventTypes=['start','resume','pause','reset'];
+state={elapsedMs:Math.max(0,Number(oldState?.elapsedMs)||0), startedAt: Number(oldState?.startedAt)||null, running:!!oldState?.running,
+  history:Array.isArray(oldState?.history)?oldState.history.filter(e=>e&&eventTypes.includes(e.type)&&Number.isFinite(e.at)&&e.at>0&&Number.isFinite(e.elapsedMs)&&e.elapsedMs>=0):[]};
+
 if(state.running && !state.startedAt) state.running=false;
+// A pre-update running session has an actual stored start time; older paused
+// sessions do not, so do not invent timestamps for them.
+if(!Array.isArray(oldState?.history)&&state.running){
+  state.history.push({type:state.elapsedMs?'resume':'start',at:state.startedAt,elapsedMs:state.elapsedMs});
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
+}
 let twelveHour=localStorage.getItem(formatKey)!=='24';
 const themeKey='just-clock-theme-v1', styleKey='just-clock-style-v1', zenKey='just-clock-zen-v1';
 const themes=['auto','midnight','paper','forest','ocean','amber'],styles=['flip','matrix','glass','analog','nixie','word'];
@@ -179,12 +189,62 @@ function switchView(next,direction){
   beginMotion(direction?(direction==='enter-right'?-1:1):(next==='stopwatch'?-1:1));
   settleMotion(true);
 }
-$('startPause').addEventListener('click',()=>{
-  if(state.running){state.elapsedMs=elapsedMs();state.startedAt=null;state.running=false;}
-  else {state.startedAt=Date.now();state.running=true;}
+// Store the event and the stopwatch state in one localStorage write.
+function recordEvent(type,at,elapsed){state.history.push({type,at,elapsedMs:Math.max(0,elapsed)});}
+function toggleStopwatch(at=Date.now()){
+  if(state.running){
+    state.elapsedMs+=Math.max(0,at-state.startedAt);
+    state.startedAt=null;state.running=false;
+    recordEvent('pause',at,state.elapsedMs);
+  }else{
+    const last=state.history[state.history.length-1];
+    const resume=state.elapsedMs>0||last?.type==='pause';
+    recordEvent(resume?'resume':'start',at,state.elapsedMs);
+    state.startedAt=at;state.running=true;
+  }
   save();drawWatch();
-});
-$('reset').addEventListener('click',()=>{state={elapsedMs:0,startedAt:null,running:false};save();drawWatch();});
+}
+function resetStopwatch(at=Date.now()){
+  const elapsed=state.elapsedMs+(state.running?Math.max(0,at-state.startedAt):0);
+  const last=state.history[state.history.length-1];
+  if(state.running||elapsed>0||last?.type==='pause')recordEvent('reset',at,elapsed);
+  state.elapsedMs=0;state.startedAt=null;state.running=false;
+  save();drawWatch();
+}
+$('startPause').addEventListener('click',()=>toggleStopwatch());
+$('reset').addEventListener('click',()=>resetStopwatch());
+const historyDialog=$('historyDialog');
+function renderHistory(){
+  const labels={start:'Started',resume:'Resumed',pause:'Paused',reset:'Reset'};
+  const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
+  const timeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:twelveHour});
+  const list=$('historyList'),empty=$('historyEmpty');
+  empty.hidden=state.history.length>0;list.hidden=!state.history.length;$('historyColumns').hidden=!state.history.length;
+  const fragment=document.createDocumentFragment();
+  for(let i=state.history.length-1;i>=0;i--){
+    const event=state.history[i],date=new Date(event.at);
+    const row=document.createElement('li');row.className='history-row';row.dataset.event=event.type;
+    const action=document.createElement('span');action.className='history-event';
+    const dot=document.createElement('span');dot.className='history-dot';dot.setAttribute('aria-hidden','true');
+    action.append(dot,labels[event.type]);
+    const stamp=document.createElement('time');stamp.className='history-time';stamp.dateTime=date.toISOString();
+    const time=document.createElement('span');time.textContent=timeFormat.format(date);
+    const day=document.createElement('span');day.className='history-date';day.textContent=dateFormat.format(date);
+    stamp.append(time,day);
+    const duration=document.createElement('span');duration.className='history-elapsed';duration.textContent=formatted(event.elapsedMs);
+    duration.setAttribute('aria-label','Elapsed '+formatted(event.elapsedMs));
+    row.append(action,stamp,duration);fragment.append(row);
+  }
+  list.replaceChildren(fragment);$('historyCount').textContent=state.history.length+' '+(state.history.length===1?'event':'events');
+  $('historyScroll').scrollTop=0;
+}
+$('historyButton').addEventListener('click',()=>{renderHistory();historyDialog.showModal();revealChrome();});
+$('historyClose').addEventListener('click',()=>historyDialog.close());
+historyDialog.addEventListener('close',revealChrome);
+historyDialog.addEventListener('click',e=>{if(e.target===historyDialog){
+  const r=historyDialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)historyDialog.close();
+}});
 $('clockTab').addEventListener('click',()=>switchView('clock'));
 $('stopwatchTab').addEventListener('click',()=>switchView('stopwatch'));
 $('miniStopwatch').addEventListener('click',()=>switchView('stopwatch'));
@@ -201,7 +261,7 @@ let zen=readPref(zenKey,'false')==='true',chromeTimer;
 function revealChrome(){
   clearTimeout(chromeTimer);$('app').classList.remove('chrome-hidden');$('revealControls').hidden=true;
   if(!zen)return;
-  chromeTimer=setTimeout(()=>{if(pickerOpen||document.activeElement?.matches('input,textarea')){revealChrome();return;}if(view==='stopwatch'&&!state.running)return;$('app').classList.add('chrome-hidden');$('revealControls').hidden=false;},5000);
+  chromeTimer=setTimeout(()=>{if(pickerOpen||historyDialog.open||document.activeElement?.matches('input,textarea')){revealChrome();return;}if(view==='stopwatch'&&!state.running)return;$('app').classList.add('chrome-hidden');$('revealControls').hidden=false;},5000);
 }
 function syncZen(){$('zen').setAttribute('aria-pressed',String(zen));revealChrome();}
 $('zen').addEventListener('click',()=>{zen=!zen;writePref(zenKey,String(zen));syncZen();});
@@ -298,7 +358,7 @@ function endWheel(){
   wheelDistance=0;wheelLocked=false;
 }
 document.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||pickerOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
+  if(historyDialog.open||e.ctrlKey||e.metaKey||pickerOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
   const scale=e.deltaMode===1?16:e.deltaMode===2?window.innerWidth:1;
   const x=e.deltaX*scale,y=e.deltaY*scale,now=performance.now();
   if(now-lastWheelAt>260)endWheel();
@@ -319,7 +379,7 @@ document.addEventListener('wheel',e=>{
   }
 },{passive:false});
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||pickerOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
+  if(historyDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||pickerOpen||e.target.closest?.('.theme-control,select,input,textarea,[contenteditable]'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
     const wasTab=e.target.getAttribute?.('role')==='tab';
@@ -329,7 +389,7 @@ document.addEventListener('keydown',e=>{
 });
 let touchStart=null;
 document.addEventListener('touchstart',e=>{
-  if(motion?.settling||pickerOpen||e.target.closest?.('button,input,.theme-control')||e.touches.length!==1){touchStart=null;return;}
+  if(historyDialog.open||motion?.settling||pickerOpen||e.target.closest?.('button,input,.theme-control')||e.touches.length!==1){touchStart=null;return;}
   const t=e.touches[0],now=performance.now();
   touchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastAt:now,velocity:0,axis:null};
 },{passive:true});
@@ -363,3 +423,4 @@ drawClock();drawWatch();acquireWakeLock();
 setInterval(()=>{drawClock();drawWatch();},100);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
+

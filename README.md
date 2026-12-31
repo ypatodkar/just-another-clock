@@ -12,7 +12,7 @@ See the time in 12- or 24-hour format.
 
 ## Stopwatch
 
-Track minutes and seconds, then hours after 59:59. Swipe left or right (two fingers on a trackpad) to switch views.
+Track minutes and seconds, then hours after 59:59. Open History to see start, pause, resume and reset timestamps with elapsed time. History is saved locally on your device. Swipe left or right (two fingers on a trackpad) to switch views.
 
 ![Running flip stopwatch](docs/stopwatch.jpg)
 
@@ -29,3 +29,4 @@ Choose six styles for both clock and stopwatch. Zen mode hides controls after fi
 Install on iPad: open the app in Safari, tap **Share → Add to Home Screen**. It works offline, too.
 
 [Third-party notices](THIRD_PARTY_NOTICES.md)
+

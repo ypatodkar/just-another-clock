@@ -46,7 +46,7 @@
   <div class="watch-content" id="watchWrap" data-clock-style="flip"><div id="elapsed" class="clock" role="timer" aria-label="Elapsed time"></div>
     <div id="analogWatch" class="analog-face analog-watch" role="timer" aria-label="Elapsed time" hidden><div class="analog-ticks" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div><div class="analog-hand hour-hand"></div><div class="analog-hand minute-hand"></div><div class="analog-hand second-hand"></div><div class="analog-hub"></div></div>
     <div id="wordWatch" class="word-clock word-watch" role="timer" aria-label="Elapsed time" hidden></div><div class="mode-label" id="watchUnits">Minutes · Seconds</div>
-  <div class="actions"><button id="reset" data-slot="button" data-variant="outline">Reset</button><button id="startPause" data-slot="button" data-variant="default">Start</button></div></div>
+  <div class="actions"><button id="reset" data-slot="button" data-variant="outline">Reset</button><button id="startPause" data-slot="button" data-variant="default">Start</button><button id="historyButton" data-slot="button" data-variant="outline" aria-haspopup="dialog" aria-controls="historyDialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.65-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button></div></div>
 </section>
 <button id="revealControls" aria-label="Show controls" title="Show controls" hidden>•••</button>
 <footer class="bottom"><div class="tabs-list" data-slot="tabs-list" data-variant="default" role="tablist" aria-label="Timer view">
@@ -54,4 +54,17 @@
   <button id="stopwatchTab" data-slot="tabs-trigger" data-state="inactive" role="tab" aria-controls="stopwatchScreen" aria-selected="false" tabindex="-1" class="tab"><span class="stopwatch-mark" aria-hidden="true"></span>Stopwatch</button>
 </div><p class="gesture-hint"><span class="desktop-hint">Two-finger swipe or <kbd>←</kbd><kbd>→</kbd> to switch</span><span class="touch-hint">Swipe left or right to switch</span></p></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-</main><script src="/app.js" defer></script></body></html>
+</main>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <div class="history-head">
+    <div><h2 id="historyTitle">Stopwatch history</h2><p id="historyCount" class="history-count"></p></div>
+    <button id="historyClose" data-slot="button" data-variant="ghost" data-size="icon" aria-label="Close history" autofocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="historyScroll" class="history-scroll">
+    <p id="historyEmpty" class="history-empty">Start or pause the stopwatch to record a timestamp here.</p>
+    <div id="historyColumns" class="history-columns" aria-hidden="true" hidden><span>Event</span><span>Local time</span><span>Elapsed</span></div>
+    <ol id="historyList" class="history-list" aria-label="Stopwatch events, newest first" hidden></ol>
+  </div>
+  <p class="history-note">Timestamps are in your local time. History stays on this device, even after resetting the stopwatch.</p>
+</dialog>
+<script src="/app.js" defer></script></body></html>
