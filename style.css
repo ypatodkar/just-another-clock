@@ -61,21 +61,18 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointe
 
 /* Zen mode */
 [hidden]{display:none!important}
-#zen[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--surface)}
 .topbar,.bottom,.watch-content .actions{transition:opacity .3s,transform .3s}
 .chrome-hidden .topbar,.chrome-hidden .bottom,.chrome-hidden .watch-content .actions{opacity:0;pointer-events:none}
 .chrome-hidden .screen{cursor:none}
-#revealControls{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:7;border:1px solid var(--edge);border-radius:99px;background:var(--surface);color:var(--muted);font-size:13px;letter-spacing:2px;padding:5px 14px;cursor:pointer;opacity:.65}
-#revealControls:focus-visible{opacity:1;outline:2px solid var(--ring)}
 .clock[data-groups="3"]{--tile-width:min(12vw,160px,calc(69vw / var(--count)));--tile-height:min(18vw,215px,34vh,calc(95vw / var(--count)));--tile-font:min(15vw,188px,29vh,calc(84vw / var(--count)));gap:clamp(4px,1.25vw,16px)}
 .clock[data-groups="3"] .colon{gap:clamp(8px,2vw,25px)}
 .clock[data-groups="3"] .colon:before,.clock[data-groups="3"] .colon:after{width:clamp(4px,.65vw,9px)}
 
-@media(max-width:760px){.topbar{gap:8px}.date-block{display:flex;align-items:center;gap:8px}.topbar .right{width:auto;gap:6px}.topbar .date-caption{display:none}#zen{min-width:40px}.screen{padding-top:114px}.tab{min-width:94px;padding:0 10px}.mini{bottom:calc(118px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){.topbar{gap:8px}.date-block{display:flex;align-items:center;gap:8px}.topbar .right{width:auto;gap:6px}.topbar .date-caption{display:none}.screen{padding-top:114px}.tab{min-width:94px;padding:0 10px}.mini{bottom:calc(118px + env(safe-area-inset-bottom))}}
 
 @media(max-height:480px){.topbar{flex-direction:row;align-items:center;gap:6px}.topbar .right{width:auto}.topbar .date-block{display:none}.topbar{justify-content:flex-end}.screen{padding-top:51px;padding-bottom:63px}}
 
-@media(max-width:365px){.topbar .right{gap:3px}#zen{min-width:35px;padding:0 6px}#format{padding:0 6px}#fullscreen{width:29px}.tab{min-width:83px;padding:0 7px}}
+@media(max-width:365px){.topbar .right{gap:3px}#format{padding:0 6px}#fullscreen{width:29px}.tab{min-width:83px;padding:0 7px}}
 
 /* Responsive stage: header and navigation own their space. The two timer
    panels share the middle grid cell so swipe previews never affect layout. */

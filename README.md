@@ -22,7 +22,7 @@ Switch back to the clock and see the stopwatch in the corner.
 
 ## Zen mode
 
-Zen mode hides controls after five seconds of inactivity. Move or tap to reveal them.
+Controls automatically hide after five seconds of inactivity on the clock or while the stopwatch is running. Move or tap to reveal them. The controls remain visible when the stopwatch is paused.
 
 Install on iPad: open the app in Safari, tap **Share → Add to Home Screen**. It works offline, too.
 

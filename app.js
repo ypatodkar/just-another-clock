@@ -18,9 +18,6 @@ if(!Array.isArray(oldState?.history)&&state.running){
   try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
 }
 let twelveHour=localStorage.getItem(formatKey)!=='24';
-const zenKey='just-clock-zen-v1';
-function readPref(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}}
-function writePref(key,value){try{localStorage.setItem(key,value);}catch{}}
 let view='clock', previousClock='', previousWatch='', wakeLock=null;
 const pad=x=>String(x).padStart(2,'0');
 function elapsedMs(){return state.elapsedMs+(state.running?Math.max(0,Date.now()-state.startedAt):0);}
@@ -164,21 +161,22 @@ $('fullscreen').addEventListener('click',async()=>{
  acquireWakeLock();
 });
 function notify(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800);}
-// Zen mode is opt-in and never hides the running mini stopwatch. Tap/move/keyboard to reveal.
-let zen=readPref(zenKey,'false')==='true',chromeTimer;
+// Controls automatically disappear while idle. Keep the stopwatch controls
+// available when paused and never hide the running mini stopwatch.
+let chromeTimer;
 function revealChrome(){
-  clearTimeout(chromeTimer);$('app').classList.remove('chrome-hidden');$('revealControls').hidden=true;
-  if(!zen)return;
-  chromeTimer=setTimeout(()=>{if(historyDialog.open||document.activeElement?.matches('input,textarea')){revealChrome();return;}if(view==='stopwatch'&&!state.running)return;$('app').classList.add('chrome-hidden');$('revealControls').hidden=false;},5000);
+  clearTimeout(chromeTimer);$('app').classList.remove('chrome-hidden');
+  chromeTimer=setTimeout(()=>{
+    if(historyDialog.open||document.activeElement?.matches('input,textarea')){revealChrome();return;}
+    if(view==='stopwatch'&&!state.running)return;
+    $('app').classList.add('chrome-hidden');
+  },5000);
 }
-function syncZen(){$('zen').setAttribute('aria-pressed',String(zen));revealChrome();}
-$('zen').addEventListener('click',()=>{zen=!zen;writePref(zenKey,String(zen));syncZen();});
-$('revealControls').addEventListener('click',revealChrome);
 document.addEventListener('pointermove',revealChrome,{passive:true});
 document.addEventListener('pointerdown',revealChrome,{passive:true});
 document.addEventListener('keydown',revealChrome);
 document.addEventListener('focusin',revealChrome);
-syncZen();
+revealChrome();
 // One continuous animation for touch, trackpad, keyboard and button navigation.
 // Only compositor-friendly transforms and opacity change during motion.
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');

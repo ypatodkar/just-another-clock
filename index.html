@@ -9,7 +9,6 @@
 <header class="topbar">
   <div class="date-block"><span id="today" class="date"></span><span class="date-caption">Local time</span></div>
   <div class="right">
-    <button id="zen" data-slot="button" data-variant="outline" aria-label="Automatically hide controls" aria-pressed="false" title="Zen: hide controls after five seconds of inactivity">Zen</button>
     <button id="format" data-slot="button" data-variant="outline" aria-label="Toggle 12 or 24 hour format">12H</button>
     <button id="fullscreen" data-slot="button" data-variant="ghost" data-size="icon" aria-label="Fullscreen" title="Fullscreen"><span class="fullscreen-mark" aria-hidden="true"></span></button>
   </div>
@@ -24,7 +23,6 @@
     <div class="mode-label" id="watchUnits">Minutes · Seconds</div>
   <div class="actions"><button id="reset" data-slot="button" data-variant="outline">Reset</button><button id="startPause" data-slot="button" data-variant="default">Start</button><button id="historyButton" data-slot="button" data-variant="outline" aria-haspopup="dialog" aria-controls="historyDialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.65-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button></div></div>
 </section>
-<button id="revealControls" aria-label="Show controls" title="Show controls" hidden>•••</button>
 <footer class="bottom"><div class="tabs-list" data-slot="tabs-list" data-variant="default" role="tablist" aria-label="Timer view">
   <button id="clockTab" data-slot="tabs-trigger" data-state="active" role="tab" aria-controls="clockScreen" aria-selected="true" class="tab selected"><span class="clock-mark" aria-hidden="true"></span>Clock</button>
   <button id="stopwatchTab" data-slot="tabs-trigger" data-state="inactive" role="tab" aria-controls="stopwatchScreen" aria-selected="false" tabindex="-1" class="tab"><span class="stopwatch-mark" aria-hidden="true"></span>Stopwatch</button>
