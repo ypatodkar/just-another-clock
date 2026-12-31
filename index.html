@@ -2,50 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<meta name="theme-color" content="#0c0c0d"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Just Clock"/>
+<meta name="theme-color" content="#0b0c0d"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Just Clock"/>
 <link rel="manifest" href="/manifest.webmanifest"/><link rel="apple-touch-icon" href="/icon.svg"/><title>Just Another Clock</title><link rel="stylesheet" href="/style.css"/>
 </head>
 <body><main id="app" data-slot="tabs" data-orientation="horizontal">
 <header class="topbar">
   <div class="date-block"><span id="today" class="date"></span><span class="date-caption">Local time</span></div>
   <div class="right">
-    <div class="theme-control" id="themeControl">
-      <button type="button" id="theme" data-slot="select-trigger" aria-label="Color theme: Midnight" aria-haspopup="listbox" aria-controls="themeMenu" aria-expanded="false"><span class="theme-dot" data-preview="midnight" aria-hidden="true"></span><span id="themeName">Midnight</span><span class="chevron" aria-hidden="true"></span></button>
-      <div id="themeMenu" class="theme-menu" data-slot="select-content" role="listbox" aria-label="Color themes" hidden>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="auto" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="auto" aria-hidden="true"></span><span>Auto day/night</span><span class="theme-check" aria-hidden="true"></span></button>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="midnight" role="option" aria-selected="true" tabindex="-1"><span class="theme-swatch" data-preview="midnight" aria-hidden="true"></span><span>Midnight</span><span class="theme-check" aria-hidden="true"></span></button>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="paper" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="paper" aria-hidden="true"></span><span>Paper</span><span class="theme-check" aria-hidden="true"></span></button>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="forest" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="forest" aria-hidden="true"></span><span>Forest</span><span class="theme-check" aria-hidden="true"></span></button>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="ocean" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="ocean" aria-hidden="true"></span><span>Ocean</span><span class="theme-check" aria-hidden="true"></span></button>
-        <button type="button" class="theme-option" data-slot="select-item" data-theme-option="amber" role="option" aria-selected="false" tabindex="-1"><span class="theme-swatch" data-preview="amber" aria-hidden="true"></span><span>Amber</span><span class="theme-check" aria-hidden="true"></span></button>
-      </div>
-    </div>
-    <div class="theme-control" id="styleControl">
-      <button type="button" id="styleTrigger" data-slot="select-trigger" aria-label="Clock style: Flip" aria-haspopup="listbox" aria-controls="styleMenu" aria-expanded="false"><span id="styleName">Flip</span><span class="chevron" aria-hidden="true"></span></button>
-      <div id="styleMenu" class="theme-menu style-menu" data-slot="select-content" role="listbox" aria-label="Clock styles" hidden>
-      <button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="flip" role="option" aria-selected="true" tabindex="-1"><span class="style-preview preview-flip" aria-hidden="true">12</span><span>Flip</span><span class="theme-check" aria-hidden="true"></span></button>
-<button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="matrix" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-matrix" aria-hidden="true">88</span><span>Dot matrix</span><span class="theme-check" aria-hidden="true"></span></button>
-<button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="glass" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-glass" aria-hidden="true">12</span><span>Glass</span><span class="theme-check" aria-hidden="true"></span></button>
-<button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="analog" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-analog" aria-hidden="true"></span><span>Analog</span><span class="theme-check" aria-hidden="true"></span></button>
-<button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="nixie" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-nixie" aria-hidden="true">12</span><span>Nixie</span><span class="theme-check" aria-hidden="true"></span></button>
-<button type="button" class="theme-option style-option" data-slot="select-item" data-style-option="word" role="option" aria-selected="false" tabindex="-1"><span class="style-preview preview-word" aria-hidden="true">Ab</span><span>Words</span><span class="theme-check" aria-hidden="true"></span></button>
-      </div>
-    </div>
     <button id="zen" data-slot="button" data-variant="outline" aria-label="Automatically hide controls" aria-pressed="false" title="Zen: hide controls after five seconds of inactivity">Zen</button>
     <button id="format" data-slot="button" data-variant="outline" aria-label="Toggle 12 or 24 hour format">12H</button>
     <button id="fullscreen" data-slot="button" data-variant="ghost" data-size="icon" aria-label="Fullscreen" title="Fullscreen"><span class="fullscreen-mark" aria-hidden="true"></span></button>
   </div>
 </header>
 <section id="clockScreen" class="screen active" role="tabpanel" aria-labelledby="clockTab" data-slot="tabs-content">
-  <div class="clock-wrap" id="clockWrap" data-clock-style="flip"><div class="clock" id="clock" role="img"></div>
-  <div id="analogClock" class="analog-face" role="img" hidden><div class="analog-ticks" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div><div class="analog-hand hour-hand"></div><div class="analog-hand minute-hand"></div><div class="analog-hand second-hand"></div><div class="analog-hub"></div></div>
-  <div id="wordClock" class="word-clock" role="img" hidden></div><div id="ampm" class="mode-label"></div></div>
+  <div class="clock-wrap" id="clockWrap"><div class="clock" id="clock" role="img"></div>
+  <div id="ampm" class="mode-label"></div></div>
   <button id="miniStopwatch" class="mini hidden" data-slot="button" data-variant="outline" aria-label="Open stopwatch"><span class="pulse" aria-hidden="true"></span><span class="mini-copy"><span class="mini-label">Stopwatch running</span><span id="miniTime">00:00</span></span><span class="mini-arrow" aria-hidden="true">↗</span></button>
 </section>
 <section id="stopwatchScreen" class="screen" role="tabpanel" aria-labelledby="stopwatchTab" data-slot="tabs-content">
-  <div class="watch-content" id="watchWrap" data-clock-style="flip"><div id="elapsed" class="clock" role="timer" aria-label="Elapsed time"></div>
-    <div id="analogWatch" class="analog-face analog-watch" role="timer" aria-label="Elapsed time" hidden><div class="analog-ticks" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div><div class="analog-hand hour-hand"></div><div class="analog-hand minute-hand"></div><div class="analog-hand second-hand"></div><div class="analog-hub"></div></div>
-    <div id="wordWatch" class="word-clock word-watch" role="timer" aria-label="Elapsed time" hidden></div><div class="mode-label" id="watchUnits">Minutes · Seconds</div>
+  <div class="watch-content" id="watchWrap"><div id="elapsed" class="clock" role="timer" aria-label="Elapsed time"></div>
+    <div class="mode-label" id="watchUnits">Minutes · Seconds</div>
   <div class="actions"><button id="reset" data-slot="button" data-variant="outline">Reset</button><button id="startPause" data-slot="button" data-variant="default">Start</button><button id="historyButton" data-slot="button" data-variant="outline" aria-haspopup="dialog" aria-controls="historyDialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.65-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button></div></div>
 </section>
 <button id="revealControls" aria-label="Show controls" title="Show controls" hidden>•••</button>
@@ -68,3 +44,4 @@
   <p class="history-note">Timestamps are in your local time. History stays on this device, even after resetting the stopwatch.</p>
 </dialog>
 <script src="/app.js" defer></script></body></html>
+
