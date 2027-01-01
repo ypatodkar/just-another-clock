@@ -66,8 +66,9 @@ function drawWatch(){
   $('watchUnits').textContent=ms>=3600000?'Hours · Minutes · Seconds':'Minutes · Seconds';
   $('miniStopwatch').classList.toggle('hidden', !state.running);
   $('miniStopwatch').setAttribute('aria-label','Stopwatch running: '+formatted(ms)+'. Open stopwatch.');
-  $('startPause').textContent=state.running?'Pause':'Start';
-  $('startPause').classList.toggle('is-paused',state.running);
+  const playButton=$('startPause'),label=state.running?'Pause stopwatch':'Start stopwatch';
+  if(playButton.getAttribute('aria-label')!==label){playButton.setAttribute('aria-label',label);playButton.title=label;}
+  playButton.classList.toggle('is-paused',state.running);
 }
 async function acquireWakeLock(){
   if(document.visibilityState!=='visible'||!('wakeLock' in navigator)||wakeLock)return;

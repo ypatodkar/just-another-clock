@@ -228,3 +228,25 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointe
 .history-columns span:last-child{text-align:right}
 @media(max-width:400px){.history-columns{gap:7px}}
 
+
+/* Icon-only controls with comfortable hit targets and a distinct primary action. */
+.actions [data-slot="button"][data-size="icon"],.actions #historyButton{
+  width:50px;min-width:50px;height:48px;min-height:48px;padding:0;border-radius:12px;
+}
+.actions #startPause{width:66px;min-width:66px}
+.actions button svg,.tab svg{width:23px;height:23px;flex:none}
+#startPause .icon-pause,#startPause.is-paused .icon-play{display:none}
+#startPause.is-paused .icon-pause{display:block}
+.tabs-list .tab{width:64px;min-width:64px;height:44px;min-height:44px;padding:0}
+.tabs-list .tab svg{width:22px;height:22px}
+.mini-icon{display:inline-flex;align-items:center;color:var(--muted)}
+.mini-icon svg{width:19px;height:19px}
+.mini #miniTime{font-variant-numeric:tabular-nums}
+@media(max-height:480px){
+  .actions [data-slot="button"][data-size="icon"],.actions #historyButton{height:40px;min-height:40px}
+  .tabs-list .tab{height:38px;min-height:38px}
+}
+@media(pointer:coarse){
+  .actions [data-slot="button"][data-size="icon"],.actions #historyButton{min-height:44px}
+  .tabs-list .tab{min-height:44px}
+}

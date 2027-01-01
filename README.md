@@ -6,13 +6,13 @@ A simple, ad-free Midnight flip clock and stopwatch for your iPad, phone, or lap
 
 ## Clock
 
-See the time in 12- or 24-hour format.
+See the time in 12- or 24-hour format. Clock and stopwatch controls use icons.
 
 ![Flip clock in Midnight theme](docs/clock.jpg)
 
 ## Stopwatch
 
-Track minutes and seconds, then hours after 59:59. Open History to see start, pause, resume and reset timestamps with elapsed time. History is saved locally on your device. Swipe left or right (two fingers on a trackpad) to switch views.
+Track minutes and seconds, then hours after 59:59. Tap the history icon to see start, pause, resume and reset timestamps with elapsed time. History is saved locally on your device. Swipe left or right (two fingers on a trackpad) to switch views.
 
 ![Running flip stopwatch](docs/stopwatch.jpg)
 
